@@ -1,0 +1,1969 @@
+﻿<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KasFlow - Sistem Manajemen Kas Kelas & Organisasi</title>
+  
+  <!-- Tailwind CSS CDN with custom yellow brand config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fefce8',
+              100: '#fef9c3',
+              200: '#fef08a',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+              700: '#a16207',
+              800: '#854d0e',
+              900: '#713f12',
+              950: '#422006',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Canvas Confetti for celebrations -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-amber-50/25 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col antialiased transition-colors duration-200">
+
+  <!-- ============================================================== -->
+  <!-- VIEW 1: HALAMAN LOGIN (Siswa / Admin)                          -->
+  <!-- ============================================================== -->
+  <section id="login-screen" class="min-h-screen flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
+    
+    <!-- Top-Right Theme Toggle on Login Screen -->
+    <div class="absolute top-6 right-6 z-20">
+      <button onclick="app.toggleTheme()" class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-amber-200/60 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-sm hover:text-amber-600 dark:hover:text-amber-400 transition-colors" title="Ubah Tema Gelap / Terang">
+        <i id="theme-icon-login" class="fa-solid fa-moon text-base"></i>
+      </button>
+    </div>
+
+    <!-- Decorative background blobs -->
+    <div class="absolute top-1/4 -left-20 w-80 h-80 bg-amber-400/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 -right-20 w-80 h-80 bg-yellow-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-md mx-auto relative z-10 space-y-6">
+      
+      <!-- Brand Header -->
+      <div class="text-center space-y-2">
+        <div class="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 items-center justify-center text-slate-950 shadow-lg shadow-amber-500/25 font-black text-2xl mb-1">
+          <i class="fa-solid fa-coins"></i>
+        </div>
+        <h1 class="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+          Kas<span class="text-amber-500">Flow</span>
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+          Sistem Pengelolaan Kas Kelas &amp; Organisasi Berbasis Lokal &amp; Transparan
+        </p>
+      </div>
+
+      <!-- ================= TAMPILAN 1: PILIH ROLE (SISWA / ADMIN) ================= -->
+      <div id="login-role-chooser">
+        <p class="text-center text-xs text-slate-500 dark:text-slate-400 mb-4 font-semibold uppercase tracking-wider">Masuk sebagai</p>
+        <div class="grid grid-cols-2 gap-4">
+          
+          <!-- Pilihan: Siswa -->
+          <button type="button" onclick="showLoginForm('siswa')"
+            class="group relative flex flex-col items-center gap-3 p-6 rounded-3xl border-2 border-emerald-200 dark:border-emerald-800/60 bg-white dark:bg-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-200 cursor-pointer text-center active:scale-95">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-950 transition-colors">
+              <i class="fa-solid fa-user-graduate text-3xl"></i>
+            </div>
+            <div>
+              <div class="font-black text-slate-900 dark:text-white text-sm">Siswa</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">Lihat tagihan kas &amp; riwayat pembayaran</div>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">ID Siswa</span>
+            </div>
+          </button>
+
+          <!-- Pilihan: Admin -->
+          <button type="button" onclick="showLoginForm('admin')"
+            class="group relative flex flex-col items-center gap-3 p-6 rounded-3xl border-2 border-amber-200 dark:border-amber-800/60 bg-white dark:bg-slate-800 hover:border-amber-400 dark:hover:border-amber-600 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-200 cursor-pointer text-center active:scale-95">
+            <div class="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-amber-600 dark:text-amber-400 group-hover:bg-amber-100 dark:group-hover:bg-amber-950 transition-colors">
+              <i class="fa-solid fa-shield-halved text-3xl"></i>
+            </div>
+            <div>
+              <div class="font-black text-slate-900 dark:text-white text-sm">Admin</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">Kelola kas &amp; seluruh data kelas</div>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-400 text-[10px] font-bold">Bendahara</span>
+            </div>
+          </button>
+
+        </div>
+
+        <!-- Sign In (Daftar Pertama Kali) -->
+        <div class="mt-4 text-center">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Pertama kali membuka website ini?
+            <button type="button" onclick="showLoginForm('signin')" class="font-bold text-amber-600 dark:text-amber-400 hover:underline ml-1">
+              Daftar sebagai Admin di sini
+            </button>
+          </p>
+        </div>
+      </div>
+
+      <!-- ================= TAMPILAN 2: FORM LOGIN SISWA ================= -->
+      <div id="login-form-siswa" class="hidden bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-emerald-200/70 dark:border-slate-700/80 shadow-xl login-card">
+        
+        <!-- Header Form Siswa -->
+        <div class="flex items-center gap-3 mb-5">
+          <button type="button" onclick="backToRoleChooser()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 transition-colors">
+            <i class="fa-solid fa-arrow-left text-sm"></i>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div>
+              <h2 class="font-black text-slate-900 dark:text-white text-sm">Masuk sebagai Siswa</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Gunakan ID yang diberikan oleh Admin/Bendahara</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Error Siswa -->
+        <div id="siswa-error-alert" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-[11px] text-rose-800 dark:text-rose-300 flex items-start gap-2.5">
+          <i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5 flex-shrink-0"></i>
+          <span id="siswa-error-text">ID tidak ditemukan. Hubungi Admin/Bendahara untuk mendapatkan ID yang benar.</span>
+        </div>
+
+        <form id="form-login-siswa" onsubmit="handleSiswaLogin(event)" class="space-y-4 text-xs">
+          
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Sekolah / Instansi *</label>
+            <div class="relative">
+              <i class="fa-solid fa-school absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="siswa-login-school" required placeholder="Contoh: SMK Negeri 1"
+                class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-bold text-slate-700 dark:text-slate-300">Tingkatan Kelas &amp; Jurusan *</label>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Huruf Kapital</span>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-graduation-cap absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="siswa-login-grade" required placeholder="Contoh: X TKJ"
+                class="uppercase font-bold tracking-wider w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                oninput="this.value = this.value.toUpperCase()">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap *</label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="siswa-login-name" required placeholder="Contoh: Ahmad Rizky Pratama"
+                class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-bold text-slate-700 dark:text-slate-300">ID Siswa *</label>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Dari Admin</span>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-id-card absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="siswa-login-id" required maxlength="8" placeholder="Contoh: A001"
+                class="uppercase font-mono font-bold tracking-wider w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                oninput="this.value = this.value.toUpperCase()">
+            </div>
+            <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+              ID Siswa diberikan oleh Admin/Bendahara melalui menu Pengaturan. Contoh: <span class="font-mono font-bold text-slate-600 dark:text-slate-300">A001</span>, <span class="font-mono font-bold text-slate-600 dark:text-slate-300">A002</span>, dst.
+            </p>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all transform active:scale-95 flex items-center justify-center gap-2 mt-2">
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>Masuk ke Portal Siswa</span>
+          </button>
+
+          <div class="pt-2 text-center border-t border-slate-100 dark:border-slate-700/60">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Bukan siswa?
+              <button type="button" onclick="backToRoleChooser()" class="font-bold text-amber-600 dark:text-amber-400 hover:underline ml-1">
+                Kembali ke Pilihan Role
+              </button>
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <!-- ================= TAMPILAN 3: FORM LOGIN ADMIN ================= -->
+      <div id="login-form-admin" class="hidden bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-amber-200/70 dark:border-slate-700/80 shadow-xl login-card">
+        
+        <!-- Header Form Admin -->
+        <div class="flex items-center gap-3 mb-5">
+          <button type="button" onclick="backToRoleChooser()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 transition-colors">
+            <i class="fa-solid fa-arrow-left text-sm"></i>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-amber-600 dark:text-amber-400">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+              <h2 class="font-black text-slate-900 dark:text-white text-sm">Masuk sebagai Admin</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Bendahara / Pengelola Kas Kelas</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Error Admin -->
+        <div id="admin-error-alert" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-[11px] text-rose-800 dark:text-rose-300 flex items-start gap-2.5">
+          <i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5 flex-shrink-0"></i>
+          <span id="admin-error-text">ID Admin atau Password salah. Periksa kembali data Anda.</span>
+        </div>
+
+        <form id="form-login-admin" onsubmit="handleAdminLogin(event)" class="space-y-4 text-xs">
+          
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Sekolah / Instansi *</label>
+            <div class="relative">
+              <i class="fa-solid fa-school absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="admin-login-school" required placeholder="Contoh: SMK Negeri 1"
+                class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-bold text-slate-700 dark:text-slate-300">Tingkatan Kelas &amp; Jurusan *</label>
+              <span class="text-[10px] text-amber-600 dark:text-amber-400 font-bold">Huruf Kapital</span>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-graduation-cap absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="admin-login-grade" required placeholder="Contoh: X TKJ"
+                class="uppercase font-bold tracking-wider w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                oninput="this.value = this.value.toUpperCase()">
+            </div>
+            <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+              Contoh: <span class="font-bold text-slate-600 dark:text-slate-300">X TKJ</span>, <span class="font-bold text-slate-600 dark:text-slate-300">XI RPL</span>, <span class="font-bold text-slate-600 dark:text-slate-300">XII AKL</span>
+            </p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-bold text-slate-700 dark:text-slate-300">ID Admin *</label>
+              <span class="text-[10px] text-amber-600 dark:text-amber-400 font-bold">Dari Pengaturan</span>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-id-badge absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="admin-login-id" required maxlength="8" placeholder="Contoh: A101"
+                class="uppercase font-mono font-bold tracking-wider w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                oninput="this.value = this.value.toUpperCase()">
+            </div>
+            <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+              ID Admin dibuat saat pertama kali Sign In. Contoh: <span class="font-mono font-bold text-slate-600 dark:text-slate-300">A101</span>
+            </p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-bold text-slate-700 dark:text-slate-300">Password Admin *</label>
+              <span class="text-[10px] text-slate-400">Default: admin123</span>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="password" id="admin-login-password" required placeholder="Masukkan password admin"
+                class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <button type="button" onclick="toggleAdminPasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-0.5">
+                <i id="admin-pass-eye" class="fa-solid fa-eye text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-md transition-all transform active:scale-95 flex items-center justify-center gap-2 mt-2">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Masuk ke Dashboard Admin</span>
+          </button>
+
+          <div class="pt-2 text-center border-t border-slate-100 dark:border-slate-700/60">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Belum punya akun?
+              <button type="button" onclick="showLoginForm('signin')" class="font-bold text-amber-600 dark:text-amber-400 hover:underline ml-1">
+                Sign In (Daftar) di sini
+              </button>
+              &nbsp;&bull;&nbsp;
+              <button type="button" onclick="backToRoleChooser()" class="font-bold text-slate-500 dark:text-slate-400 hover:underline">
+                Kembali
+              </button>
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <!-- ================= TAMPILAN 4: FORM SIGN IN (DAFTAR ADMIN BARU) ================= -->
+      <div id="login-form-signin" class="hidden bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-amber-200/70 dark:border-slate-700/80 shadow-xl login-card">
+        
+        <!-- Header Sign In -->
+        <div class="flex items-center gap-3 mb-5">
+          <button type="button" onclick="backToRoleChooser()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 transition-colors">
+            <i class="fa-solid fa-arrow-left text-sm"></i>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center text-amber-600 dark:text-amber-400">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div>
+              <h2 class="font-black text-slate-900 dark:text-white text-sm">Daftar Admin Baru</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Hanya untuk pertama kali membuka KasFlow</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="form-auth-signin" onsubmit="handleSignInSubmit(event)" class="space-y-4 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Sekolah / Instansi *</label>
+            <div class="relative">
+              <i class="fa-solid fa-school absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="signin-school" required placeholder="Contoh: SMK Negeri 1" class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-bold text-slate-700 dark:text-slate-300">Tingkatan Kelas &amp; Jurusan *</label>
+              <span class="text-[10px] text-amber-600 dark:text-amber-400 font-bold">Huruf Kapital</span>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-graduation-cap absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="signin-grade-major" required value="X TKJ" placeholder="Contoh: X TKJ" class="uppercase font-bold tracking-wider w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500" oninput="this.value = this.value.toUpperCase(); updateSignInPreview();">
+            </div>
+            <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+              Gunakan huruf kapital, contoh: <span class="font-bold text-slate-600 dark:text-slate-300">X TKJ</span>, <span class="font-bold text-slate-600 dark:text-slate-300">XI RPL</span>
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Identitas Huruf Kelas *</label>
+              <div class="relative">
+                <i class="fa-solid fa-font absolute left-3.5 top-3 text-slate-400"></i>
+                <input type="text" id="signin-class-letter" required maxlength="1" value="A" placeholder="A" class="uppercase font-mono font-bold text-center w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500" oninput="this.value = this.value.toUpperCase(); updateSignInPreview();">
+              </div>
+              <p class="text-[10px] text-slate-400 mt-1">Huruf kelas (A, B, C, dst.)</p>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">No. Absen Admin *</label>
+              <div class="relative">
+                <i class="fa-solid fa-list-ol absolute left-3.5 top-3 text-slate-400"></i>
+                <input type="number" id="signin-admin-absen" min="1" max="99" value="1" required placeholder="01" class="font-mono font-bold text-center w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500" oninput="updateSignInPreview();">
+              </div>
+              <p class="text-[10px] text-slate-400 mt-1">Nomor absen Anda</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap Admin / Bendahara *</label>
+            <div class="relative">
+              <i class="fa-solid fa-user-shield absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="signin-admin-name" required placeholder="Contoh: Siti Rahmawati (Bendahara)" class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Password Admin *</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="password" id="signin-admin-password" required value="admin123" placeholder="Buat password admin" class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1">Default bawaan: <span class="font-mono font-bold text-amber-600">admin123</span> â€” Bisa diganti</p>
+          </div>
+
+          <!-- Generated Admin ID Preview Box -->
+          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-yellow-500/10 to-amber-500/5 border border-amber-300/80 dark:border-amber-700/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-sparkles text-amber-500"></i> ID Admin Otomatis Dibuat:
+              </span>
+              <span id="signin-preview-admin-id" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-black font-mono text-sm shadow-sm tracking-wider">
+                A101
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+              <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-check text-emerald-500 text-[10px]"></i>
+                <span><strong class="font-mono text-slate-900 dark:text-white" id="signin-expl-letter">A</strong> : Huruf pertama sebagai <strong>identitas kelas</strong></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-check text-emerald-500 text-[10px]"></i>
+                <span><strong class="font-mono text-amber-600 dark:text-amber-400">1</strong> : Angka pertama tanda bahwa <strong>users adalah admin</strong></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-check text-emerald-500 text-[10px]"></i>
+                <span><strong class="font-mono text-slate-900 dark:text-white" id="signin-expl-absen">01</strong> : 2 angka terakhir untuk <strong>no absen Anda</strong></span>
+              </div>
+            </div>
+            <p class="text-[10px] text-amber-700 dark:text-amber-400/90 pt-1 border-t border-amber-200/60 dark:border-amber-800/60">
+              ðŸ’¡ <em>Siswa nantinya akan login menggunakan ID seperti <strong class="font-mono font-bold">A001</strong>, <strong class="font-mono font-bold">A002</strong>, dst. (dibuat di Pengaturan)</em>
+            </p>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-md transition-all transform active:scale-95 flex items-center justify-center gap-2 mt-2">
+            <span>Daftar &amp; Buka Dashboard Admin</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <div class="pt-2 text-center border-t border-slate-100 dark:border-slate-700/60">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Sudah pernah mendaftar?
+              <button type="button" onclick="showLoginForm('admin')" class="font-bold text-amber-600 dark:text-amber-400 hover:underline ml-1">
+                Masuk sebagai Admin
+              </button>
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <!-- Footer Info -->
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500">
+        KasFlow &bull; Berjalan 100% Offline di Browser Lokal
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ============================================================== -->
+  <!-- VIEW 2: PORTAL SISWA (Riwayat & Tagihan Kas Pribadi)           -->
+  <!-- ============================================================== -->
+  <div id="student-portal" class="hidden min-h-screen flex flex-col">
+    
+    <!-- Topbar Portal Siswa -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-amber-200/60 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 flex items-center justify-center text-slate-950 font-black shadow-sm">
+            <i class="fa-solid fa-user-graduate text-base"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg text-slate-900 dark:text-white">Kas<span class="text-amber-500">Flow</span></span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60">
+                Portal Siswa
+              </span>
+            </div>
+            <p id="portal-school-badge" class="text-xs text-slate-500 dark:text-slate-400">SMK Negeri 1</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="app.toggleTheme()" class="p-2 rounded-lg text-slate-600 hover:text-amber-600 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-amber-300 dark:hover:bg-slate-800 transition-colors" title="Ubah Tema Gelap / Terang">
+            <i id="theme-icon-student" class="fa-solid fa-moon text-base"></i>
+          </button>
+          
+          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs font-bold transition-colors flex items-center gap-1.5 border border-slate-200 dark:border-slate-700">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Content Siswa -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      
+      <!-- Student Profile Card Banner -->
+      <div class="bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 rounded-3xl p-6 sm:p-7 text-white shadow-xl relative overflow-hidden">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur">
+              <i class="fa-solid fa-id-badge text-amber-200"></i> ID Siswa: <span id="student-view-classid" class="font-mono">TK100303</span>
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight" id="student-view-name">Nama Siswa</h1>
+            <p class="text-amber-100 text-xs sm:text-sm" id="student-view-class-details">
+              Kelas 10 &bull; Jurusan TK &bull; Kelas Urutan 03 &bull; No. Absen 03
+            </p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/20 text-center sm:text-right">
+            <div class="text-[11px] text-amber-100 font-semibold uppercase tracking-wider">Iuran Kas Wajib</div>
+            <div class="text-xl font-black text-white" id="student-view-monthly-fee">Rp 10.000 / bln</div>
+          </div>
+        </div>
+        <div class="absolute -right-8 -bottom-10 w-52 h-52 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+      </div>
+
+      <!-- Financial Status Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        
+        <!-- Total Paid -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Kas Terbayar</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-check-double text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="student-stat-paid" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">Rp 0</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="student-stat-paid-count">0 bulan lunas</p>
+          </div>
+        </div>
+
+        <!-- Arrears / Tunggakan -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sisa Tunggakan Kas</span>
+            <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="student-stat-arrears" class="text-2xl font-black text-rose-600 dark:text-rose-400 tracking-tight">Rp 0</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="student-stat-arrears-count">0 bulan belum bayar</p>
+          </div>
+        </div>
+
+        <!-- Payment Status -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status Pembayaran</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-badge-check text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="student-stat-status-badge" class="inline-block mt-0.5">
+              <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                LUNAS
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2" id="student-stat-status-desc">
+              Tidak ada tanggungan iuran kas saat ini.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 12-Month Personal Payment Status Grid -->
+      <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-amber-200/60 dark:border-slate-700/60 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-calendar-check text-amber-500"></i>
+            Ceklis Status Pembayaran Kas 12 Bulan
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Tanda centang hijau menunjukkan bulan yang telah lunas diverifikasi oleh Bendahara.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3" id="student-months-grid">
+          <!-- Dynamically populated 12 cards -->
+        </div>
+      </div>
+
+      <!-- Riwayat Transaksi Siswa & Pembayaran Online Side by Side -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left: Payment History (Col 7) -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-3xl p-6 border border-amber-200/60 dark:border-slate-700/60 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-receipt text-amber-500"></i>
+                Riwayat Pembayaran Kas Saya
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Bukti pembayaran yang telah tercatat di kas kelas</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-amber-50/60 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 uppercase font-bold border-y border-amber-200/60 dark:border-slate-700">
+                <tr>
+                  <th class="px-3 py-2.5">Tanggal</th>
+                  <th class="px-3 py-2.5">Untuk Bulan</th>
+                  <th class="px-3 py-2.5">Metode</th>
+                  <th class="px-3 py-2.5 text-right">Nominal</th>
+                  <th class="px-3 py-2.5">Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="student-history-tbody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Bayar Online & Konfirmasi WA (Col 5) -->
+        <div class="lg:col-span-5 space-y-5">
+          
+          <!-- QRIS Card -->
+          <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-amber-200/60 dark:border-slate-700/60 shadow-sm text-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-2">
+              <i class="fa-solid fa-qrcode text-amber-600"></i> Bayar Kas Non-Tunai
+            </span>
+            <h3 class="font-bold text-slate-900 dark:text-white text-sm" id="student-qris-title">QRIS RESMI KAS KELAS</h3>
+            
+            <div class="my-3 p-3 bg-white rounded-2xl border-2 border-amber-200 shadow-inner inline-block">
+              <img id="student-qris-image" src="" alt="QRIS Kas" class="w-44 h-44 object-contain rounded-lg mx-auto">
+            </div>
+
+            <!-- Bank Accounts with Instant Copy -->
+            <div class="space-y-2 text-left mt-3" id="student-accounts-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- WhatsApp Confirmation to Treasurer -->
+          <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-amber-200/60 dark:border-slate-700/60 shadow-sm space-y-3 text-xs">
+            <div class="flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 font-bold">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <h3 class="text-slate-900 dark:text-white font-bold">Konfirmasi Bukti Transfer</h3>
+            </div>
+            <p class="text-slate-500 dark:text-slate-400 text-[11px]">
+              Kirimkan bukti transfer langsung ke WhatsApp Bendahara agar pembayaran Anda segera dicatat lunas.
+            </p>
+
+            <div>
+              <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Pilih Bulan yang Dibayar</label>
+              <select id="student-wa-month" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                <option value="Januari">Januari</option>
+                <option value="Februari">Februari</option>
+                <option value="Maret">Maret</option>
+                <option value="April">April</option>
+                <option value="Mei">Mei</option>
+                <option value="Juni">Juni</option>
+                <option value="Juli">Juli</option>
+                <option value="Agustus">Agustus</option>
+                <option value="September">September</option>
+                <option value="Oktober" selected>Oktober</option>
+                <option value="November">November</option>
+                <option value="Desember">Desember</option>
+              </select>
+            </div>
+
+            <button onclick="handleStudentSendWA()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-transform active:scale-95 flex items-center justify-center gap-2">
+              <i class="fa-brands fa-whatsapp text-sm"></i> Kirim Format & Bukti via WhatsApp
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- VIEW 3: DASHBOARD ADMIN / BENDAHARA (Pengatur Keuangan Lengkap) -->
+  <!-- ============================================================== -->
+  <div id="admin-portal" class="hidden min-h-screen flex flex-col">
+    
+    <!-- Topbar Navigation Admin -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-amber-200/60 dark:border-slate-800 transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          
+          <!-- Logo & Organization Badge -->
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 flex items-center justify-center text-slate-950 shadow-md shadow-amber-500/20 font-black">
+              <i class="fa-solid fa-coins text-lg"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white flex items-center">
+                  Kas<span class="text-amber-500">Flow</span>
+                </span>
+                <span id="header-org-badge" class="hidden sm:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/50">
+                  Organisasi / Kelas
+                </span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-amber-400 dark:bg-amber-400 dark:text-slate-950 uppercase tracking-wider">
+                  Admin
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pengatur Keuangan Kelas & Rekap Laporan</p>
+            </div>
+          </div>
+
+          <!-- Center: Quick Saldo Counter (Desktop) -->
+          <div class="hidden md:flex items-center gap-3 bg-amber-50/80 dark:bg-slate-800/80 px-4 py-1.5 rounded-full border border-amber-200 dark:border-slate-700">
+            <div class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></div>
+            <span class="text-xs text-slate-600 dark:text-slate-400 font-medium">Saldo Kas:</span>
+            <span id="quick-balance-display" class="text-sm font-black text-amber-600 dark:text-amber-400">Rp 0</span>
+          </div>
+
+          <!-- Right: Actions, Theme Toggle & Logout -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            
+            <button onclick="openModal('modal-pemasukan')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition-all transform active:scale-95">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span class="hidden sm:inline">Terima Kas</span>
+            </button>
+
+            <button onclick="openModal('modal-pengeluaran')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all transform active:scale-95">
+              <i class="fa-solid fa-minus-circle"></i>
+              <span class="hidden sm:inline">Pengeluaran</span>
+            </button>
+
+            <button onclick="app.toggleTheme()" class="p-2 rounded-lg text-slate-600 hover:text-amber-600 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-amber-300 dark:hover:bg-slate-800 transition-colors" title="Ubah Tema Gelap / Terang">
+              <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+            </button>
+
+            <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs font-bold transition-colors flex items-center gap-1.5 border border-slate-200 dark:border-slate-700" title="Keluar dari Dashboard Admin">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span class="hidden md:inline">Logout</span>
+            </button>
+
+            <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-amber-50 dark:text-slate-300 dark:hover:bg-slate-800">
+              <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Navigation Tabs / Menus -->
+      <div class="border-t border-amber-200/50 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto scrollbar-none">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav class="flex space-x-1 sm:space-x-2 py-2 text-sm font-medium whitespace-nowrap" id="tab-nav">
+            <button onclick="switchTab('dashboard')" class="tab-btn active flex items-center gap-2 px-3 py-1.5 rounded-lg text-amber-900 bg-amber-100 dark:bg-amber-950/70 dark:text-amber-300 font-bold transition-colors" data-tab="dashboard">
+              <i class="fa-solid fa-chart-pie text-amber-600 dark:text-amber-400"></i>
+              <span>Dashboard</span>
+            </button>
+            
+            <button onclick="switchTab('matriks')" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors" data-tab="matriks">
+              <i class="fa-solid fa-table-cells"></i>
+              <span>Matriks Kas Bulanan</span>
+            </button>
+
+            <button onclick="switchTab('pemasukan')" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors" data-tab="pemasukan">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+              <span>Kas Masuk</span>
+            </button>
+
+            <button onclick="switchTab('pengeluaran')" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors" data-tab="pengeluaran">
+              <i class="fa-solid fa-receipt"></i>
+              <span>Pengeluaran Kas</span>
+            </button>
+
+            <button onclick="switchTab('siswa')" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors" data-tab="siswa">
+              <i class="fa-solid fa-users"></i>
+              <span>Data Siswa</span>
+            </button>
+
+            <button onclick="switchTab('bayar-online')" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors" data-tab="bayar-online">
+              <i class="fa-solid fa-qrcode text-amber-500"></i>
+              <span class="font-bold text-amber-700 dark:text-amber-400">Bayar Online & QRIS</span>
+            </button>
+
+            <button onclick="switchTab('laporan')" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors" data-tab="laporan">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+              <span>Laporan & Cetak</span>
+            </button>
+
+            <button onclick="switchTab('pengaturan')" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-amber-50 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors" data-tab="pengaturan">
+              <i class="fa-solid fa-gear"></i>
+              <span>Pengaturan</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- PRINT HEADER (Shown ONLY when printing) -->
+    <div class="hidden print-only p-4 mb-4 text-center border-b-2 border-black">
+      <h1 id="print-header-org" class="text-xl font-bold uppercase tracking-wider">KASFLOW - SISTEM KAS ORGANISASI</h1>
+      <h2 id="print-header-subtitle" class="text-sm font-semibold">LAPORAN PERTANGGUNGJAWABAN KAS BENDAHARA</h2>
+      <p id="print-header-date" class="text-xs text-slate-600 mt-1">Dicetak pada: 27 Oktober 2026</p>
+    </div>
+
+    <!-- MAIN ADMIN TABS CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+      <!-- ================= TAB 1: DASHBOARD ================= -->
+      <section id="tab-content-dashboard" class="tab-pane block space-y-6">
+        
+        <!-- Welcome Banner in Yellow Gradient -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 text-white p-6 sm:p-7 shadow-lg shadow-amber-500/15">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur text-white mb-2.5">
+                <i class="fa-solid fa-sparkles text-amber-200"></i> Periode Aktif: <span id="dash-banner-year">2026/2027</span>
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-black tracking-tight" id="dash-welcome-title">KasFlow Bendahara</h1>
+              <p class="text-amber-100 text-sm mt-1">Iuran Kas: <span id="dash-nominal-info" class="font-extrabold text-white">Rp 10.000 / bulan</span> per siswa. Kelola uang kas dengan transparan, akurat, dan rapi!</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="switchTab('bayar-online')" class="px-4 py-2.5 rounded-xl bg-slate-950 text-amber-400 hover:bg-slate-900 text-xs sm:text-sm font-bold shadow-md transition-all flex items-center gap-2">
+                <i class="fa-solid fa-qrcode"></i> Info QRIS & Bank
+              </button>
+              <button onclick="switchTab('siswa')" class="px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-semibold backdrop-blur transition-all flex items-center gap-2">
+                <i class="fa-solid fa-user-plus"></i> Tambah Siswa
+              </button>
+            </div>
+          </div>
+          <div class="absolute -right-8 -bottom-10 w-52 h-52 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+        </div>
+
+        <!-- Financial Metrics Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <!-- Saldo Akhir -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Saldo Kas Saat Ini</span>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-vault text-lg"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <div id="stat-saldo" class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Rp 0</div>
+              <p class="text-xs text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1 font-semibold">
+                <i class="fa-solid fa-shield-check"></i> Siap dialokasikan
+              </p>
+            </div>
+          </div>
+
+          <!-- Total Kas Masuk -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Kas Masuk</span>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-arrow-down-left text-lg"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <div id="stat-masuk" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">Rp 0</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="stat-masuk-count">0 transaksi pembayaran</p>
+            </div>
+          </div>
+
+          <!-- Total Pengeluaran -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Pengeluaran</span>
+              <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-arrow-up-right text-lg"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <div id="stat-keluar" class="text-2xl font-black text-rose-600 dark:text-rose-400 tracking-tight">Rp 0</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="stat-keluar-count">0 transaksi belanja</p>
+            </div>
+          </div>
+
+          <!-- Progres Bulan Ini -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm transition-all hover:shadow-md">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kas Bulan Ini (<span id="current-month-name">Okt</span>)</span>
+              <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-chart-line text-lg"></i>
+              </div>
+            </div>
+            <div class="mt-3">
+              <div class="flex items-baseline justify-between">
+                <div id="stat-current-pct" class="text-2xl font-black text-amber-600 dark:text-amber-400 tracking-tight">0%</div>
+                <span id="stat-current-ratio" class="text-xs font-semibold text-slate-500">0 Siswa Terdaftar</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-2 overflow-hidden">
+                <div id="stat-current-bar" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Charts & Breakdown Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Main Chart: Cashflow per month -->
+          <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Arus Kas Bulanan (Pemasukan vs Pengeluaran)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Grafik visual perbandingan kas masuk dan keluar tiap bulan</p>
+              </div>
+              <span class="text-xs bg-amber-50 dark:bg-slate-700 text-amber-800 dark:text-amber-300 font-bold px-2.5 py-1 rounded-lg border border-amber-200/60 dark:border-slate-600">
+                KasFlow Analytics
+              </span>
+            </div>
+            <div class="h-64 sm:h-72 w-full relative">
+              <canvas id="cashflowChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Quick Summary & Actions -->
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm flex flex-col justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1">Aksi Cepat Kas</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Input data kas dengan mudah dan instan</p>
+
+              <div class="space-y-2.5">
+                <button onclick="openModal('modal-pemasukan')" class="w-full text-left p-3 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 flex items-center justify-between transition-colors">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-bold flex items-center justify-center">
+                      <i class="fa-solid fa-plus text-sm"></i>
+                    </div>
+                    <div>
+                      <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Catat Pembayaran Kas</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">Input setoran iuran siswa</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </button>
+
+                <button onclick="openModal('modal-pengeluaran')" class="w-full text-left p-3 rounded-xl bg-rose-50/70 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800/50 flex items-center justify-between transition-colors">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-rose-500 text-white flex items-center justify-center">
+                      <i class="fa-solid fa-receipt text-sm"></i>
+                    </div>
+                    <div>
+                      <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Catat Pengeluaran Kas</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">Beli spidol, konsumsi, kebersihan</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </button>
+
+                <button onclick="switchTab('siswa')" class="w-full text-left p-3 rounded-xl bg-blue-50/70 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800/50 flex items-center justify-between transition-colors">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500 text-white flex items-center justify-center">
+                      <i class="fa-solid fa-users text-sm"></i>
+                    </div>
+                    <div>
+                      <div class="text-sm font-bold text-slate-900 dark:text-slate-100">Kelola / Import Siswa</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">Tambah siswa atau paste massal</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Status Notice -->
+            <div class="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60">
+              <div class="flex items-start gap-2.5">
+                <i class="fa-solid fa-bell text-amber-600 dark:text-amber-400 text-sm mt-0.5"></i>
+                <div>
+                  <h4 class="text-xs font-bold text-amber-950 dark:text-amber-300">Pengingat Iuran</h4>
+                  <p id="dash-unpaid-reminder-text" class="text-xs text-amber-800 dark:text-amber-400/90 mt-0.5">
+                    Belum ada siswa terdaftar di sistem.
+                  </p>
+                  <button onclick="switchTab('siswa')" class="text-xs font-bold text-amber-700 dark:text-amber-300 underline mt-1 inline-block">
+                    Kelola Siswa Sekarang &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Recent Transactions List (Masuk & Keluar) -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Aktivitas Transaksi Terbaru</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Daftar transaksi kas masuk dan keluar terkini</p>
+            </div>
+            <button onclick="switchTab('pemasukan')" class="text-xs font-bold text-amber-600 hover:text-amber-700 dark:text-amber-400">
+              Lihat Semua &rarr;
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase bg-amber-50/50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-400 border-y border-amber-200/60 dark:border-slate-700">
+                <tr>
+                  <th class="px-4 py-3">Tanggal</th>
+                  <th class="px-4 py-3">Tipe</th>
+                  <th class="px-4 py-3">Deskripsi / Siswa</th>
+                  <th class="px-4 py-3">Bulan / Kategori</th>
+                  <th class="px-4 py-3">Metode</th>
+                  <th class="px-4 py-3 text-right">Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-transactions-tbody" class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                <!-- Dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 2: MATRIKS KAS BULANAN ================= -->
+      <section id="tab-content-matriks" class="tab-pane hidden space-y-5">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div>
+            <h1 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-table-cells text-amber-500"></i>
+              Matriks Rekap Kas Siswa
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Buku kas induk 12 bulan: Klik tanda silang merah untuk melunasi kas siswa pada bulan bersangkutan secara instan.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-400"></i>
+              <input type="text" id="matriks-search" oninput="renderMatriksTable()" placeholder="Cari nama siswa..." class="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+
+            <button onclick="exportMatriksToExcel()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> Export Matriks (.CSV)
+            </button>
+            <button onclick="printOfficialReport()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-900 text-white shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i> Cetak Matriks
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400 px-1">
+          <span class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-check"></i></span>
+            <span>Lunas</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-md bg-rose-100 dark:bg-rose-900/50 text-rose-500 dark:text-rose-400 flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-xmark"></i></span>
+            <span>Belum Bayar (Klik untuk Lunasi)</span>
+          </span>
+          <span class="text-slate-400">|</span>
+          <span class="text-slate-500">Iuran per bulan: <strong id="matriks-nominal-badge" class="text-amber-600 dark:text-amber-400 font-bold">Rp 10.000</strong></span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto max-h-[650px] relative">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="sticky top-0 z-20 bg-amber-50 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold border-b border-amber-200 dark:border-slate-600 shadow-sm">
+                <tr>
+                  <th class="px-3 py-3 w-12 text-center sticky left-0 z-30 bg-amber-50 dark:bg-slate-700">No</th>
+                  <th class="px-4 py-3 min-w-[180px] sticky left-12 z-30 bg-amber-50 dark:bg-slate-700 border-r border-amber-200 dark:border-slate-600">Nama Siswa</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Jan</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Feb</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Mar</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Apr</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Mei</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Jun</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Jul</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Agu</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Sep</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Okt</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Nov</th>
+                  <th class="px-2 py-3 text-center min-w-[50px]">Des</th>
+                  <th class="px-3 py-3 text-right min-w-[100px] border-l border-amber-200 dark:border-slate-600 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300">Total Bayar</th>
+                  <th class="px-3 py-3 text-right min-w-[100px] bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300">Tunggakan</th>
+                  <th class="px-3 py-3 text-center min-w-[80px]">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="matriks-tbody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                <!-- Dynamically populated -->
+              </tbody>
+              <tfoot class="sticky bottom-0 z-20 bg-amber-50 dark:bg-slate-700/90 font-bold border-t-2 border-amber-200 dark:border-slate-600 text-slate-800 dark:text-slate-100" id="matriks-tfoot">
+                <!-- Total per month summary dynamically filled -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 3: KAS MASUK (PEMASUKAN) ================= -->
+      <section id="tab-content-pemasukan" class="tab-pane hidden space-y-5">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div>
+            <h1 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-hand-holding-dollar text-amber-500"></i>
+              Riwayat Kas Masuk (Penerimaan Iuran)
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Daftar semua setoran uang kas dari siswa secara terperinci.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="openModal('modal-pemasukan')" class="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm flex items-center gap-1.5 transition-transform active:scale-95">
+              <i class="fa-solid fa-plus-circle"></i> + Catat Kas Masuk
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-amber-200/60 dark:border-slate-700/60 flex flex-wrap gap-3 items-center justify-between text-xs">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <div class="relative min-w-[200px]">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400"></i>
+              <input type="text" id="filter-masuk-search" oninput="renderPemasukanTable()" placeholder="Cari nama siswa / catatan..." class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+            </div>
+
+            <select id="filter-masuk-month" onchange="renderPemasukanTable()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none">
+              <option value="">Semua Bulan Kas</option>
+              <option value="Januari">Januari</option>
+              <option value="Februari">Februari</option>
+              <option value="Maret">Maret</option>
+              <option value="April">April</option>
+              <option value="Mei">Mei</option>
+              <option value="Juni">Juni</option>
+              <option value="Juli">Juli</option>
+              <option value="Agustus">Agustus</option>
+              <option value="September">September</option>
+              <option value="Oktober">Oktober</option>
+              <option value="November">November</option>
+              <option value="Desember">Desember</option>
+            </select>
+
+            <select id="filter-masuk-method" onchange="renderPemasukanTable()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none">
+              <option value="">Semua Metode Bayar</option>
+              <option value="Tunai">Tunai / Cash</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="E-Wallet">E-Wallet (Dana/GoPay/OVO)</option>
+            </select>
+          </div>
+
+          <div class="text-slate-500 dark:text-slate-400">
+            Total Terfilter: <span id="filter-masuk-total" class="font-bold text-emerald-600 dark:text-emerald-400">Rp 0</span>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase bg-amber-50/50 dark:bg-slate-700 text-slate-600 dark:text-slate-400 border-b border-amber-200/60 dark:border-slate-700">
+                <tr>
+                  <th class="px-4 py-3">No</th>
+                  <th class="px-4 py-3">Tanggal Setor</th>
+                  <th class="px-4 py-3">Nama Siswa</th>
+                  <th class="px-4 py-3">Iuran Untuk Bulan</th>
+                  <th class="px-4 py-3">Metode Bayar</th>
+                  <th class="px-4 py-3">Keterangan / Catatan</th>
+                  <th class="px-4 py-3 text-right">Nominal</th>
+                  <th class="px-4 py-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pemasukan-tbody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 4: PENGELUARAN KAS ================= -->
+      <section id="tab-content-pengeluaran" class="tab-pane hidden space-y-5">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div>
+            <h1 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-rose-500"></i>
+              Informasi Pengeluaran Kas Bulanan
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Transparansi belanja uang kas (perlengkapan kelas, kebersihan, sosial, konsumsi rapat).</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="openModal('modal-pengeluaran')" class="px-4 py-2 text-xs font-bold rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-sm flex items-center gap-1.5 transition-transform active:scale-95">
+              <i class="fa-solid fa-plus-circle"></i> + Catat Pengeluaran
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-amber-200/60 dark:border-slate-700 flex items-center justify-between">
+            <div>
+              <div class="text-slate-500 dark:text-slate-400 font-medium">Pengeluaran Bulan Ini</div>
+              <div id="exp-month-total" class="text-lg font-bold text-rose-600 mt-0.5">Rp 0</div>
+            </div>
+            <div class="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-calendar"></i>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-amber-200/60 dark:border-slate-700 flex items-center justify-between">
+            <div>
+              <div class="text-slate-500 dark:text-slate-400 font-medium">Total Akumulasi Beban</div>
+              <div id="exp-all-total" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">Rp 0</div>
+            </div>
+            <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-slate-700 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-calculator"></i>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-amber-200/60 dark:border-slate-700 flex items-center justify-between">
+            <div>
+              <div class="text-slate-500 dark:text-slate-400 font-medium">Beban Terbanyak</div>
+              <div id="exp-top-category" class="text-base font-bold text-slate-900 dark:text-white mt-0.5">-</div>
+            </div>
+            <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-tags"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-amber-200/60 dark:border-slate-700/60 flex flex-wrap gap-3 items-center justify-between text-xs">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <div class="relative min-w-[200px]">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400"></i>
+              <input type="text" id="filter-exp-search" oninput="renderPengeluaranTable()" placeholder="Cari nama pengeluaran/keterangan..." class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-rose-500">
+            </div>
+
+            <select id="filter-exp-cat" onchange="renderPengeluaranTable()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none">
+              <option value="">Semua Kategori</option>
+              <option value="Perlengkapan Kelas">Perlengkapan Kelas (Spidol, dll)</option>
+              <option value="Kebersihan">Kebersihan / Alat Pel & Sapu</option>
+              <option value="Kegiatan / Acara">Kegiatan / Acara</option>
+              <option value="Sosial / Kasih">Dana Sosial / Jenguk Sakit</option>
+              <option value="Konsumsi">Konsumsi Rapat</option>
+              <option value="Fotokopi / Cetak">Fotokopi & Cetak Tugas</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <div class="text-slate-500 dark:text-slate-400">
+            Total Terfilter: <span id="filter-exp-total" class="font-bold text-rose-600 dark:text-rose-400">Rp 0</span>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase bg-amber-50/50 dark:bg-slate-700 text-slate-600 dark:text-slate-400 border-b border-amber-200/60 dark:border-slate-700">
+                <tr>
+                  <th class="px-4 py-3">No</th>
+                  <th class="px-4 py-3">Tanggal Pengeluaran</th>
+                  <th class="px-4 py-3">Nama Pengeluaran / Kebutuhan</th>
+                  <th class="px-4 py-3">Kategori</th>
+                  <th class="px-4 py-3">Keterangan / Penerima</th>
+                  <th class="px-4 py-3 text-right">Nominal</th>
+                  <th class="px-4 py-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pengeluaran-tbody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 5: DATA SISWA / ANGGOTA ================= -->
+      <section id="tab-content-siswa" class="tab-pane hidden space-y-5">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div>
+            <h1 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-users text-amber-500"></i>
+              Data Siswa / Anggota
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Kelola data seluruh siswa dan Class ID masing-masing untuk akses login portal siswa.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openModal('modal-import-siswa')" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60 shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-file-import"></i> Salin-Tempel Massal
+            </button>
+            <button onclick="openModal('modal-tambah-siswa')" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm flex items-center gap-1.5 transition-transform active:scale-95">
+              <i class="fa-solid fa-user-plus"></i> + Tambah Siswa
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <div class="relative w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400"></i>
+            <input type="text" id="siswa-search" oninput="renderSiswaTable()" placeholder="Cari nama / Class ID / absen..." class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+          </div>
+          <div class="text-slate-500 dark:text-slate-400 font-medium">
+            Total Terdaftar: <span id="siswa-count-badge" class="font-bold text-amber-600 dark:text-amber-400">0</span> Siswa
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase bg-amber-50/50 dark:bg-slate-700 text-slate-600 dark:text-slate-400 border-b border-amber-200/60 dark:border-slate-700">
+                <tr>
+                  <th class="px-4 py-3 w-16 text-center">Absen</th>
+                  <th class="px-4 py-3">Nama Lengkap</th>
+                  <th class="px-4 py-3">Class ID</th>
+                  <th class="px-4 py-3">Jenis Kelamin</th>
+                  <th class="px-4 py-3">Nomor WhatsApp</th>
+                  <th class="px-4 py-3 text-center">Total Terbayar</th>
+                  <th class="px-4 py-3 text-center">Tunggakan</th>
+                  <th class="px-4 py-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="siswa-tbody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 6: BAYAR ONLINE & QRIS (ADMIN VIEW) ================= -->
+      <section id="tab-content-bayar-online" class="tab-pane hidden space-y-6">
+        
+        <div class="bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur text-white mb-3">
+              <i class="fa-solid fa-shield-halved text-amber-200"></i> Pembayaran Kas Non-Tunai Resmi
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Portal Pembayaran Kas Online & QRIS</h1>
+            <p class="text-amber-100 text-sm mt-2 leading-relaxed">
+              Atur QRIS kelas dan nomor rekening/e-wallet untuk pembayaran non-tunai. Siswa dapat mengakses info ini di portal siswa mereka.
+            </p>
+          </div>
+          <div class="absolute -right-8 -bottom-8 w-60 h-60 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <div class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-3xl p-6 border border-amber-200/60 dark:border-slate-700/60 shadow-lg text-center flex flex-col items-center">
+            
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+              <i class="fa-solid fa-qrcode text-amber-600 dark:text-amber-400"></i> Scan QRIS Pembayaran
+            </div>
+
+            <h3 class="font-extrabold text-slate-900 dark:text-white text-lg" id="qris-display-title">QRIS KASFLOW</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mendukung BCA, Mandiri, BRI, BNI, Dana, GoPay, OVO, ShopeePay & Semua Aplikasi</p>
+
+            <div class="my-5 p-4 bg-white rounded-2xl border-2 border-amber-200 shadow-inner inline-block">
+              <img id="qris-image-preview" src="" alt="QRIS KasFlow" class="w-56 h-56 object-contain rounded-lg mx-auto">
+            </div>
+
+            <div class="w-full bg-amber-50/50 dark:bg-slate-700/50 p-3 rounded-xl border border-amber-200 dark:border-slate-600/50 text-xs text-left mb-4">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-slate-600 dark:text-slate-400">Nominal Iuran Kas:</span>
+                <span class="font-bold text-amber-700 dark:text-amber-400" id="qris-nominal-text">Rp 10.000 / Bulan</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600 dark:text-slate-400">Atas Nama QRIS:</span>
+                <span class="font-bold text-slate-900 dark:text-slate-200" id="qris-an-text">BENDAHARA KASFLOW</span>
+              </div>
+            </div>
+
+            <div class="w-full text-center">
+              <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border border-amber-300 dark:border-slate-600 hover:bg-amber-50 dark:hover:bg-slate-700 text-xs font-bold text-amber-800 dark:text-amber-300 transition-colors">
+                <i class="fa-solid fa-camera"></i> Ganti Foto QRIS Anda
+                <input type="file" id="qris-upload-input" accept="image/*" class="hidden" onchange="handleQRISUpload(event)">
+              </label>
+              <p class="text-[10px] text-slate-400 mt-1">Foto tersimpan aman di browser lokal Anda</p>
+            </div>
+
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-building-columns text-amber-500"></i>
+                    Daftar Nomor Rekening & E-Wallet
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Nomor rekening yang ditampilkan kepada seluruh siswa</p>
+                </div>
+                <button onclick="switchTab('pengaturan')" class="text-xs text-amber-600 dark:text-amber-400 hover:underline font-bold">
+                  Edit Akun &rarr;
+                </button>
+              </div>
+
+              <div class="space-y-3" id="accounts-list-container">
+                <!-- Dynamically populated from settings -->
+              </div>
+            </div>
+
+            <!-- WhatsApp Test Confirmation -->
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg">
+                  <i class="fa-brands fa-whatsapp"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 dark:text-white">Format Konfirmasi WhatsApp Siswa</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Pesan otomatis yang diterima Bendahara dari siswa</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Pilih Siswa (Uji Coba)</label>
+                  <select id="wa-confirm-student" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                    <!-- Populated from students -->
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Untuk Bulan</label>
+                  <select id="wa-confirm-month" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                    <option value="Januari">Januari</option>
+                    <option value="Februari">Februari</option>
+                    <option value="Maret">Maret</option>
+                    <option value="April">April</option>
+                    <option value="Mei">Mei</option>
+                    <option value="Juni">Juni</option>
+                    <option value="Juli">Juli</option>
+                    <option value="Agustus">Agustus</option>
+                    <option value="September">September</option>
+                    <option value="Oktober" selected>Oktober</option>
+                    <option value="November">November</option>
+                    <option value="Desember">Desember</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
+                <span class="text-xs text-slate-500 dark:text-slate-400">
+                  Nomor Bendahara: <strong id="wa-bendahara-number-badge" class="text-slate-800 dark:text-slate-200">-</strong>
+                </span>
+                <button onclick="sendWAConfirmation()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-2 shadow-md transition-transform active:scale-95">
+                  <i class="fa-brands fa-whatsapp text-sm"></i> Tes Kirim Pesan WA
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 7: LAPORAN & EXPORT ================= -->
+      <section id="tab-content-laporan" class="tab-pane hidden space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div>
+            <h1 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-file-invoice-dollar text-amber-500"></i>
+              Rekap Bulanan & Export Laporan KasFlow
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cetak laporan kas fisik untuk ditandatangani atau download file format Excel / CSV.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="printOfficialReport()" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-black text-white shadow-md flex items-center gap-2 transition-transform active:scale-95">
+              <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Export Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-lg mb-3 font-bold">
+                <i class="fa-solid fa-file-arrow-down"></i>
+              </div>
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Export Riwayat Kas Masuk</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Download seluruh rincian setoran kas siswa dalam format Spreadsheet CSV / Excel.</p>
+            </div>
+            <button onclick="exportPemasukanToExcel()" class="mt-4 w-full py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-emerald-200 dark:border-emerald-800/60">
+              <i class="fa-solid fa-download"></i> Unduh Data Pemasukan
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center text-lg mb-3 font-bold">
+                <i class="fa-solid fa-file-arrow-down"></i>
+              </div>
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Export Riwayat Pengeluaran</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Download seluruh pembukuan belanja & pemakaian uang kas dalam format CSV.</p>
+            </div>
+            <button onclick="exportPengeluaranToExcel()" class="mt-4 w-full py-2 rounded-xl bg-rose-50 dark:bg-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-rose-200 dark:border-rose-800/60">
+              <i class="fa-solid fa-download"></i> Unduh Data Pengeluaran
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center text-lg mb-3 font-bold">
+                <i class="fa-solid fa-table"></i>
+              </div>
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Export Matriks Kas Lengkap</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tabel matriks 12 bulan (Jan - Des) seluruh siswa beserta nominal lunas & tunggakan.</p>
+            </div>
+            <button onclick="exportMatriksToExcel()" class="mt-4 w-full py-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-amber-200 dark:border-amber-800/60">
+              <i class="fa-solid fa-download"></i> Unduh Matriks Siswa
+            </button>
+          </div>
+
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Tabel Rekap Finansial Bulanan</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Perbandingan kas masuk, beban pengeluaran, dan surplus/defisit tiap bulan</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="text-xs uppercase bg-amber-50/50 dark:bg-slate-700 text-slate-600 dark:text-slate-400 border-b border-amber-200/60 dark:border-slate-700">
+                <tr>
+                  <th class="px-4 py-3">Bulan</th>
+                  <th class="px-4 py-3 text-right">Kas Masuk (Pemasukan)</th>
+                  <th class="px-4 py-3 text-right">Kas Keluar (Pengeluaran)</th>
+                  <th class="px-4 py-3 text-right">Surplus / Defisit</th>
+                  <th class="px-4 py-3 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-bulanan-tbody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                <!-- Dynamically populated 12 months -->
+              </tbody>
+              <tfoot id="rekap-bulanan-tfoot" class="font-bold bg-amber-50 dark:bg-slate-700 border-t-2 border-amber-200 dark:border-slate-600">
+                <!-- Total summary row -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Formal Letterhead / Preview Section for Print -->
+        <div id="print-official-preview" class="bg-white p-8 rounded-2xl border-2 border-dashed border-amber-300 text-slate-900 space-y-6">
+          
+          <div class="text-center border-b-2 border-slate-800 pb-4">
+            <h2 id="kop-nama-organisasi" class="text-xl font-black uppercase tracking-wider">ORGANISASI KAS</h2>
+            <h3 class="text-sm font-semibold tracking-normal text-slate-700 uppercase">LEMBAR PERTANGGUNGJAWABAN BENDAHARA - KASFLOW</h3>
+            <p class="text-xs text-slate-500 mt-1">Dicetak pada: <span id="kop-tgl-cetak">-</span></p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <span class="text-slate-500 block">Total Kas Diterima:</span>
+              <strong id="kop-total-masuk" class="text-sm text-emerald-700">Rp 0</strong>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <span class="text-slate-500 block">Total Pengeluaran:</span>
+              <strong id="kop-total-keluar" class="text-sm text-rose-700">Rp 0</strong>
+            </div>
+            <div class="p-3 bg-amber-50 rounded-lg border border-amber-200">
+              <span class="text-slate-500 block">Sisa Saldo Kas:</span>
+              <strong id="kop-total-saldo" class="text-sm text-amber-800">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-8 pt-8 text-center text-xs">
+            <div>
+              <p class="text-slate-600 mb-16">Mengetahui,<br><strong id="kop-jabatan-ketua">Ketua Kelas / Organisasi</strong></p>
+              <p class="font-bold text-slate-900 underline" id="kop-nama-ketua">Nama Ketua</p>
+              <p class="text-[11px] text-slate-500">ID / Keterangan: <span id="kop-id-ketua">-</span></p>
+            </div>
+            <div>
+              <p class="text-slate-600 mb-16">Dibuat oleh,<br><strong>Bendahara Kas</strong></p>
+              <p class="font-bold text-slate-900 underline" id="kop-nama-bendahara">Nama Bendahara</p>
+              <p class="text-[11px] text-slate-500">WhatsApp: <span id="kop-wa-bendahara">-</span></p>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================= TAB 8: PENGATURAN & BACKUP ================= -->
+      <section id="tab-content-pengaturan" class="tab-pane hidden space-y-6">
+        
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm">
+          <h1 class="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-gear text-amber-500"></i>
+            Pengaturan Aplikasi KasFlow
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Konfigurasi nama kelas/organisasi, nominal iuran bulanan, info bendahara, akun login admin, dan rekening bank.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm space-y-4">
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider pb-2 border-b border-slate-100 dark:border-slate-700">
+              Informasi Sekolah &amp; Kelas
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Sekolah / Instansi</label>
+                <input type="text" id="setting-school-name" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Contoh: SMK Negeri 1">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tingkat &amp; Jurusan (Kapital)</label>
+                <input type="text" id="setting-grade-major" class="w-full px-3 py-2 text-sm uppercase font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Contoh: X TKJ" oninput="this.value = this.value.toUpperCase()">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Identitas Huruf Kelas</label>
+                <input type="text" id="setting-class-letter" maxlength="1" class="w-full px-3 py-2 text-sm uppercase font-mono font-bold text-center rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="A" oninput="this.value = this.value.toUpperCase()">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tahun Ajaran / Periode</label>
+                <input type="text" id="setting-period" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Contoh: 2026/2027">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nominal Iuran Kas per Bulan (Rp)</label>
+              <input type="number" id="setting-fee" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="10000">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Bendahara / Admin</label>
+                <input type="text" id="setting-treasurer-name" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Nama Bendahara">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. WhatsApp Bendahara</label>
+                <input type="text" id="setting-treasurer-wa" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="081234567890">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Ketua / Penanggung Jawab</label>
+                <input type="text" id="setting-leader-name" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Nama Ketua">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Jabatan / Keterangan</label>
+                <input type="text" id="setting-leader-title" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Ketua Kelas / Pembina">
+              </div>
+            </div>
+
+            <!-- Admin Credentials Setting -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-3">
+              <h3 class="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-key"></i> Kredensial &amp; ID Login Admin
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">ID Admin (Contoh: A101)</label>
+                  <input type="text" id="setting-admin-id" maxlength="8" class="w-full px-3 py-2 text-xs uppercase font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Password Admin</label>
+                  <input type="password" id="setting-admin-password" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                </div>
+              </div>
+            </div>
+
+            <button onclick="saveGeneralSettings()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-sm transition-transform active:scale-95">
+              <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
+            </button>
+          </div>
+
+          <!-- Bank Accounts & Data Backup Form -->
+          <div class="space-y-6">
+            
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm space-y-4">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                  Kelola Rekening & E-Wallet
+                </h2>
+                <button onclick="addNewAccountRow()" class="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline">
+                  + Tambah Akun
+                </button>
+              </div>
+
+              <div id="settings-accounts-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                <!-- Dynamically populated editable rows -->
+              </div>
+
+              <button onclick="saveAccountSettings()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs shadow-sm">
+                <i class="fa-solid fa-check"></i> Perbarui Daftar Rekening
+              </button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-amber-200/60 dark:border-slate-700/60 shadow-sm space-y-4">
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider pb-2 border-b border-slate-100 dark:border-slate-700">
+                Cadangkan & Pulihkan Data (Lokal)
+              </h2>
+
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Semua data disimpan di browser Anda (LocalStorage). Anda disarankan mendownload backup JSON secara berkala agar data tidak hilang saat membersihkan cache.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="downloadBackupJSON()" class="py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800/60 hover:bg-amber-100 text-xs font-bold flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-cloud-arrow-down"></i> Backup ke File JSON
+                </button>
+
+                <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 text-xs font-bold flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> Pulihkan dari JSON
+                  <input type="file" id="restore-json-input" accept=".json" class="hidden" onchange="restoreBackupJSON(event)">
+                </label>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                <button onclick="confirmResetAllData()" class="text-xs text-rose-600 dark:text-rose-400 hover:underline font-semibold">
+                  <i class="fa-solid fa-trash"></i> Bersihkan Semua Data Siswa & Kas
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="mt-auto border-t border-amber-200/50 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 text-center text-xs text-slate-500 dark:text-slate-400 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        <span><strong>KasFlow</strong> - Aplikasi Kas Mandiri di Browser Lokal (100% Offline Ready)</span>
+      </div>
+      <div>
+        <span>Dibuat dengan HTML & Modern JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS CONTAINER ================= -->
+
+  <!-- Modal 1: Catat Kas Masuk (Pemasukan) -->
+  <div id="modal-pemasukan" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-amber-200/60 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-circle-plus text-amber-500"></i> Catat Kas Masuk
+        </h3>
+        <button onclick="closeModal('modal-pemasukan')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+
+      <form onsubmit="handleSavePemasukan(event)" class="mt-4 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Pilih Siswa *</label>
+          <select id="modal-in-student" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Iuran Untuk Bulan *</label>
+            <select id="modal-in-month" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+              <option value="Januari">Januari</option>
+              <option value="Februari">Februari</option>
+              <option value="Maret">Maret</option>
+              <option value="April">April</option>
+              <option value="Mei">Mei</option>
+              <option value="Juni">Juni</option>
+              <option value="Juli">Juli</option>
+              <option value="Agustus">Agustus</option>
+              <option value="September">September</option>
+              <option value="Oktober" selected>Oktober</option>
+              <option value="November">November</option>
+              <option value="Desember">Desember</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nominal (Rp) *</label>
+            <input type="number" id="modal-in-amount" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="10000">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Pembayaran *</label>
+            <input type="date" id="modal-in-date" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Metode Bayar *</label>
+            <select id="modal-in-method" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+              <option value="Tunai">Tunai / Cash</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="E-Wallet">E-Wallet</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Catatan Tambahan (Opsional)</label>
+          <input type="text" id="modal-in-notes" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Contoh: Titip lewat ketua kelas">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-700">
+          <button type="button" onclick="closeModal('modal-pemasukan')" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold shadow-md">Simpan Pemasukan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Catat Pengeluaran -->
+  <div id="modal-pengeluaran" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-amber-200/60 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-circle-minus text-rose-500"></i> Catat Pengeluaran Kas
+        </h3>
+        <button onclick="closeModal('modal-pengeluaran')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+
+      <form onsubmit="handleSavePengeluaran(event)" class="mt-4 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Kebutuhan / Barang *</label>
+          <input type="text" id="modal-exp-title" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-rose-500" placeholder="Contoh: Beli Spidol Whiteboard & Penghapus">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Kategori Pengeluaran *</label>
+            <select id="modal-exp-cat" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-rose-500">
+              <option value="Perlengkapan Kelas">Perlengkapan Kelas</option>
+              <option value="Kebersihan">Kebersihan</option>
+              <option value="Kegiatan / Acara">Kegiatan / Acara</option>
+              <option value="Sosial / Kasih">Sosial / Jenguk Sakit</option>
+              <option value="Konsumsi">Konsumsi</option>
+              <option value="Fotokopi / Cetak">Fotokopi / Cetak</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nominal Biaya (Rp) *</label>
+            <input type="number" id="modal-exp-amount" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-rose-500" placeholder="25000">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Tanggal Pengeluaran *</label>
+            <input type="date" id="modal-exp-date" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-rose-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Penerima / Pembeli</label>
+            <input type="text" id="modal-exp-recipient" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-rose-500" placeholder="Contoh: Seksi Perlengkapan">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Keterangan / Rincian Tambahan</label>
+          <textarea id="modal-exp-notes" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-rose-500" placeholder="Rincian nota atau kebutuhan..."></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-700">
+          <button type="button" onclick="closeModal('modal-pengeluaran')" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-md">Simpan Pengeluaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Tambah Siswa Baru (Dengan Class ID) -->
+  <div id="modal-tambah-siswa" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-amber-200/60 dark:border-slate-700">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-amber-500"></i> Tambah Data Siswa
+        </h3>
+        <button onclick="closeModal('modal-tambah-siswa')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+
+      <form onsubmit="handleSaveSiswa(event)" class="mt-4 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap Siswa *</label>
+          <input type="text" id="modal-siswa-nama" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Contoh: Ahmad Fauzi">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor Absen *</label>
+            <input type="number" id="modal-siswa-absen" required oninput="handleModalAbsenChange(this.value)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="1">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Kelamin</label>
+            <select id="modal-siswa-gender" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Class ID Siswa (Contoh: A001) *</label>
+          <input type="text" id="modal-siswa-classid" required maxlength="8" placeholder="Contoh: A001" class="uppercase font-mono font-bold w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500">
+          <p class="text-[10px] text-slate-400 mt-1">Format ID: Huruf kelas (A) + tanda siswa (0) + 2 angka absen (01) = A001.</p>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Nomor WhatsApp Siswa / Wali (Opsional)</label>
+          <input type="text" id="modal-siswa-wa" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Contoh: 08123456789">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-700">
+          <button type="button" onclick="closeModal('modal-tambah-siswa')" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold shadow-md">Simpan Siswa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Salin-Tempel Massal Siswa -->
+  <div id="modal-import-siswa" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-amber-200/60 dark:border-slate-700">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-file-import text-amber-500"></i> Import Nama Siswa Sekaligus
+        </h3>
+        <button onclick="closeModal('modal-import-siswa')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+
+      <div class="mt-4 space-y-3 text-xs">
+        <p class="text-slate-600 dark:text-slate-400">
+          Tempelkan (paste) daftar nama siswa di bawah ini (satu baris untuk satu nama). Class ID akan dibuat otomatis berformat <strong class="font-mono text-amber-600">A001, A002...</strong>
+        </p>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Prefix Siswa (Huruf Kelas + 0)</label>
+            <input type="text" id="bulk-import-prefix" maxlength="6" value="A0" placeholder="A0" class="w-full px-2.5 py-1.5 uppercase font-mono font-bold rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 dark:text-slate-400 mb-1">Mulai Dari No. Absen</label>
+            <input type="number" id="bulk-import-start-absen" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100">
+          </div>
+        </div>
+
+        <textarea id="bulk-import-textarea" rows="8" class="w-full p-3 font-mono text-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="1. Ahmad Fauzi&#10;2. Budi Santoso&#10;3. Citra Lestari&#10;4. Dinda Rahma..."></textarea>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-700">
+          <button type="button" onclick="closeModal('modal-import-siswa')" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-medium">Batal</button>
+          <button type="button" onclick="handleBulkImportSiswa()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold shadow-md">Tambahkan Semua</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Application Logic JS -->
+  <script src="app.js"></script>
+</body>
+</html>
